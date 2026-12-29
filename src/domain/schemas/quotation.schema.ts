@@ -1,0 +1,52 @@
+// src/domain/schemas/quotation.schema.ts
+
+import { z } from 'zod'
+import {
+  adjustmentSchema,
+  currencyCodeSchema,
+  moneySchema,
+  quantitySchema,
+  sourceReferenceSchema,
+} from './common.schema'
+
+// An individual product or service offered in a supplier quotation.
+export const quotationItemSchema = z.object({
+  id: z.uuid(),
+  originalDescription: z.string(),
+  normalizedDescription: z.string().nullable(),
+  quantity: quantitySchema.nullable(),
+  originalSpecifications: z.string().nullable(),
+  normalizedSpecifications: z.string().nullable(),
+  unitPrice: moneySchema.nullable(),
+  lineTotal: moneySchema.nullable(),
+  sourceReferences: z.array(sourceReferenceSchema),
+})
+
+// A complete supplier quotation submitted in response to an RFQ.
+export const supplierQuotationSchema = z.object({
+  id: z.uuid(),
+  supplierName: z.string().nullable(),
+  quotationReference: z.string().nullable(),
+  quotationDate: z.iso.date().nullable(),
+  validUntil: z.iso.date().nullable(),
+  currency: currencyCodeSchema.nullable(),
+
+  items: z.array(quotationItemSchema),
+
+  // Financial summary
+  subtotal: moneySchema.nullable(),
+  discounts: z.array(adjustmentSchema).nullable(),
+  taxes: z.array(adjustmentSchema).nullable(),
+  deliveryCharges: moneySchema.nullable(),
+  grandTotal: moneySchema.nullable(),
+
+  // Commercial terms
+  paymentTerms: z.string().nullable(),
+  deliveryTerms: z.string().nullable(),
+
+  sourceReferences: z.array(sourceReferenceSchema),
+})
+
+// Inferred TypeScript types.
+export type QuotationItem = z.infer<typeof quotationItemSchema>
+export type SupplierQuotation = z.infer<typeof supplierQuotationSchema>
