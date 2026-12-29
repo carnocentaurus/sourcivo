@@ -20,6 +20,22 @@ export const moneySchema = z.object({
   currency: currencyCodeSchema,
 })
 
+// Represents a fixed monetary adjustment or a percentage-based adjustment.
+export const adjustmentSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('fixed'),
+    amount: moneySchema,
+    originalDescription: z.string().nullable(),
+  }),
+
+  z.object({
+    type: z.literal('percentage'),
+    rate: decimalStringSchema,
+    statedAmount: moneySchema.nullable(),
+    originalDescription: z.string().nullable(),
+  }),
+])
+
 // Quantity and its original unit of measurement.
 export const quantitySchema = z.object({
   value: decimalStringSchema,
