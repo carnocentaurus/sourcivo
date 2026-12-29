@@ -51,5 +51,6 @@ export const sourceReferenceSchema = z.object({
 
 // Inferred TypeScript types.
 export type Money = z.infer<typeof moneySchema>
+export type Adjustment = z.infer<typeof adjustmentSchema>
 export type Quantity = z.infer<typeof quantitySchema>
 export type SourceReference = z.infer<typeof sourceReferenceSchema>
