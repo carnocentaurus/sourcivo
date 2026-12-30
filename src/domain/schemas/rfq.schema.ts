@@ -12,7 +12,7 @@ export const rfqItemSchema = z.object({
   id: z.uuid(),
   originalDescription: z.string(),
   normalizedDescription: z.string().nullable(),
-  quantity: quantitySchema,
+  quantity: quantitySchema.nullable(),
   originalSpecifications: z.string().nullable(),
   normalizedSpecifications: z.string().nullable(),
   sourceReferences: z.array(sourceReferenceSchema),
