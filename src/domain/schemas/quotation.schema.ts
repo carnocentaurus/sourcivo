@@ -12,7 +12,7 @@ import {
 // An individual product or service offered in a supplier quotation.
 export const quotationItemSchema = z.object({
   id: z.uuid(),
-  originalDescription: z.string(),
+  originalDescription: z.string().trim().min(1),
   normalizedDescription: z.string().nullable(),
   quantity: quantitySchema.nullable(),
   originalSpecifications: z.string().nullable(),
