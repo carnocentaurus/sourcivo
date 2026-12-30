@@ -27,5 +27,29 @@ export const supplierOfferSchema = z.object({
   sourceReferences: z.array(sourceReferenceSchema),
 })
 
+export const discrepancySchema = z.object({
+  type: z.enum([
+    'missing_item',
+    'additional_item',
+    'specification_mismatch',
+    'quantity_difference',
+    'unit_difference',
+    'missing_information',
+    'arithmetic_inconsistency',
+    'uncertain_match',
+  ]),
+
+  severity: z.enum([
+    'info',
+    'warning',
+    'critical',
+  ]),
+
+  description: z.string(),
+
+  sourceReferences: z.array(sourceReferenceSchema),
+})
+
 // Inferred TypeScript type.
 export type SupplierOffer = z.infer<typeof supplierOfferSchema>
+export type Discrepancy = z.infer<typeof discrepancySchema>
