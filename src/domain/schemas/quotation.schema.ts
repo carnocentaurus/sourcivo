@@ -67,6 +67,26 @@ export const supplierQuotationSchema = z.object({
     })
   })
 
+  const monetaryFields = [
+    { field: 'subtotal', value: quotation.subtotal },
+    { field: 'deliveryCharges', value: quotation.deliveryCharges },
+    { field: 'grandTotal', value: quotation.grandTotal },
+  ] as const
+
+  monetaryFields.forEach(({ field, value }) => {
+    if (
+      quotation.currency &&
+      value &&
+      value.currency !== quotation.currency
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [field, 'currency'],
+        message: 'Monetary currency must match the quotation currency',
+      })
+    }
+  })
+
   if (
     quotation.quotationDate &&
     quotation.validUntil &&
