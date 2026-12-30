@@ -29,6 +29,18 @@ export const rfqSchema = z.object({
   purchasingConditions: z.string().nullable(),
   items: z.array(rfqItemSchema),
   sourceReferences: z.array(sourceReferenceSchema),
+}).superRefine((rfq, ctx) => {
+  if (
+    rfq.issueDate &&
+    rfq.closingDate &&
+    rfq.closingDate < rfq.issueDate
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['closingDate'],
+      message: 'Closing date cannot be earlier than issue date',
+    })
+  }
 })
 
 // Inferred TypeScript types.
