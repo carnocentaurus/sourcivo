@@ -58,7 +58,22 @@ export const comparisonItemSchema = z.object({
   discrepancies: z.array(discrepancySchema),
 })
 
+export const comparisonSchema = z.object({
+  id: z.uuid(),
+
+  rfqId: z.uuid(),
+
+  supplierQuotationIds: z.array(z.uuid()),
+
+  items: z.array(comparisonItemSchema),
+
+  additionalItems: z.array(supplierOfferSchema),
+
+  discrepancies: z.array(discrepancySchema),
+})
+
 // Inferred TypeScript type.
 export type SupplierOffer = z.infer<typeof supplierOfferSchema>
 export type Discrepancy = z.infer<typeof discrepancySchema>
 export type ComparisonItem = z.infer<typeof comparisonItemSchema>
+export type Comparison = z.infer<typeof comparisonSchema>
