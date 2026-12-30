@@ -83,7 +83,25 @@ export const comparisonSchema = z.object({
   const quotationIds = new Set(comparison.supplierQuotationIds)
 
   comparison.items.forEach((item, itemIndex) => {
+    const seenQuotationIds = new Set<string>();
+
     item.supplierOffers.forEach((offer, offerIndex) => {
+      if (seenQuotationIds.has(offer.supplierQuotationId)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [
+            'items',
+            itemIndex,
+            'supplierOffers',
+            offerIndex,
+            'supplierQuotationId',
+          ],
+          message: 'Duplicate supplier offer for this RFQ item',
+        })
+      } else {
+        seenQuotationIds.add(offer.supplierQuotationId)
+      }
+
       if (!quotationIds.has(offer.supplierQuotationId)) {
         ctx.addIssue({
           code: 'custom',
