@@ -69,7 +69,10 @@ export const comparisonSchema = z.object({
 
   rfqId: z.uuid(),
 
-  supplierQuotationIds: z.array(z.uuid()).min(2),
+  supplierQuotationIds: z.array(z.uuid()).min(2).refine(
+    (ids) => new Set(ids).size === ids.length,
+    'Supplier quotation IDs must be unique',
+  ),
 
   items: z.array(comparisonItemSchema),
 
