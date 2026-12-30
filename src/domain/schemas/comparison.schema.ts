@@ -79,6 +79,26 @@ export const comparisonSchema = z.object({
   additionalItems: z.array(additionalItemSchema),
 
   discrepancies: z.array(discrepancySchema),
+}).superRefine((comparison, ctx) => {
+  const quotationIds = new Set(comparison.supplierQuotationIds)
+
+  comparison.items.forEach((item, itemIndex) => {
+    item.supplierOffers.forEach((offer, offerIndex) => {
+      if (!quotationIds.has(offer.supplierQuotationId)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [
+            'items',
+            itemIndex,
+            'supplierOffers',
+            offerIndex,
+            'supplierQuotationId',
+          ],
+          message: 'Supplier offer references a quotation not included in this comparison',
+        })
+      }
+    })
+  })
 })
 
 // Inferred TypeScript type.
