@@ -45,6 +45,18 @@ export const supplierQuotationSchema = z.object({
   deliveryTerms: z.string().nullable(),
 
   sourceReferences: z.array(sourceReferenceSchema),
+}).superRefine((quotation, ctx) => {
+  if (
+    quotation.quotationDate &&
+    quotation.validUntil &&
+    quotation.validUntil < quotation.quotationDate
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['validUntil'],
+      message: 'Quotation validity date cannot be earlier than quotation date',
+    })
+  }
 })
 
 // Inferred TypeScript types.
