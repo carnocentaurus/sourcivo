@@ -1,0 +1,31 @@
+// src/domain/schemas/comparison.schema.ts
+
+import { z } from 'zod'
+import {
+  moneySchema,
+  quantitySchema,
+  sourceReferenceSchema,
+} from './common.schema'
+
+// A supplier's response to an individual RFQ item.
+export const supplierOfferSchema = z.object({
+  supplierQuotationId: z.uuid(),
+  quotationItemId: z.uuid().nullable(),
+
+  matchStatus: z.enum([
+    'matched',
+    'needs_review',
+    'unmatched',
+  ]),
+
+  matchExplanation: z.string().nullable(),
+
+  quantity: quantitySchema.nullable(),
+  unitPrice: moneySchema.nullable(),
+  lineTotal: moneySchema.nullable(),
+
+  sourceReferences: z.array(sourceReferenceSchema),
+})
+
+// Inferred TypeScript type.
+export type SupplierOffer = z.infer<typeof supplierOfferSchema>
