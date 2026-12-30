@@ -58,6 +58,12 @@ export const comparisonItemSchema = z.object({
   discrepancies: z.array(discrepancySchema),
 })
 
+// An item offered by a supplier that was not requested in the RFQ.
+export const additionalItemSchema = z.object({
+  supplierQuotationId: z.uuid(),
+  quotationItemId: z.uuid(),
+})
+
 export const comparisonSchema = z.object({
   id: z.uuid(),
 
@@ -67,7 +73,7 @@ export const comparisonSchema = z.object({
 
   items: z.array(comparisonItemSchema),
 
-  additionalItems: z.array(supplierOfferSchema),
+  additionalItems: z.array(additionalItemSchema),
 
   discrepancies: z.array(discrepancySchema),
 })
@@ -76,4 +82,5 @@ export const comparisonSchema = z.object({
 export type SupplierOffer = z.infer<typeof supplierOfferSchema>
 export type Discrepancy = z.infer<typeof discrepancySchema>
 export type ComparisonItem = z.infer<typeof comparisonItemSchema>
+export type AdditionalItem = z.infer<typeof additionalItemSchema>
 export type Comparison = z.infer<typeof comparisonSchema>
