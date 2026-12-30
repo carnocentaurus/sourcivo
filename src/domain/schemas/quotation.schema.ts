@@ -87,6 +87,32 @@ export const supplierQuotationSchema = z.object({
     }
   })
 
+  const adjustments = [
+    { field: 'discounts', values: quotation.discounts },
+    { field: 'taxes', values: quotation.taxes },
+  ] as const
+
+  adjustments.forEach(({ field, values }) => {
+    values?.forEach((adjustment, adjustmentIndex) => {
+      const amount =
+        adjustment.type === 'fixed'
+          ? adjustment.amount
+          : adjustment.statedAmount
+
+      if (
+        quotation.currency &&
+        amount &&
+        amount.currency !== quotation.currency
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [field, adjustmentIndex],
+          message: 'Adjustment currency must match the quotation currency',
+        })
+      }
+    })
+  })
+
   if (
     quotation.quotationDate &&
     quotation.validUntil &&
