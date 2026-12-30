@@ -99,6 +99,16 @@ export const comparisonSchema = z.object({
       }
     })
   })
+
+  comparison.additionalItems.forEach((item, itemIndex) => {
+    if (!quotationIds.has(item.supplierQuotationId)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['additionalItems', itemIndex, 'supplierQuotationId'],
+        message: 'Additional item references a quotation not included in this comparison',
+      })
+    }
+  })
 })
 
 // Inferred TypeScript type.
