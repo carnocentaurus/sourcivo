@@ -46,6 +46,27 @@ export const supplierQuotationSchema = z.object({
 
   sourceReferences: z.array(sourceReferenceSchema),
 }).superRefine((quotation, ctx) => {
+  quotation.items.forEach((item, itemIndex) => {
+    const monetaryFields = [
+      { field: 'unitPrice', value: item.unitPrice },
+      { field: 'lineTotal', value: item.lineTotal },
+    ] as const
+
+    monetaryFields.forEach(({ field, value }) => {
+      if (
+        quotation.currency &&
+        value &&
+        value.currency !== quotation.currency
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['items', itemIndex, field, 'currency'],
+          message: 'Monetary currency must match the quotation currency',
+        })
+      }
+    })
+  })
+
   if (
     quotation.quotationDate &&
     quotation.validUntil &&
