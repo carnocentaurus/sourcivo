@@ -1,10 +1,6 @@
 // src/domain/services/pdf/pdf.service.ts
 
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
-import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-
-// Configure the PDF.js worker.
-GlobalWorkerOptions.workerSrc = pdfWorker
+import { getDocument } from 'pdfjs-dist'
 
 // Extracted text from a single PDF page.
 export interface PDFPageText {
