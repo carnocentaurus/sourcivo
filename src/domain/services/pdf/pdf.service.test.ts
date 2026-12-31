@@ -25,6 +25,7 @@ describe('extractPDFText', () => {
         numPages: 1,
         getPage: mockGetPage,
       }),
+      destroy: vi.fn().mockResolvedValue(undefined),
     } as never)
 
     const file = new File(['mock PDF content'], 'rfq.pdf', {
@@ -65,6 +66,7 @@ describe('extractPDFText', () => {
         numPages: 2,
         getPage: mockGetPage,
       }),
+      destroy: vi.fn().mockResolvedValue(undefined),
     } as never)
 
     const file = new File(['mock PDF content'], 'rfq.pdf', {
@@ -106,6 +108,7 @@ describe('extractPDFText', () => {
         numPages: 1,
         getPage: mockGetPage,
       }),
+      destroy: vi.fn().mockResolvedValue(undefined),
     } as never)
 
     const file = new File(['mock PDF content'], 'scanned.pdf', {
@@ -130,6 +133,7 @@ describe('extractPDFText', () => {
 
     vi.mocked(getDocument).mockReturnValue({
       promise: Promise.reject(error),
+      destroy: vi.fn().mockResolvedValue(undefined),
     } as never)
 
     const file = new File(['invalid PDF content'], 'invalid.pdf', {
