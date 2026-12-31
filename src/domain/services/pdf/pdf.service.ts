@@ -20,33 +20,38 @@ export async function extractPDFText(
 ): Promise<PDFTextExtractionResult> {
   const data = await file.arrayBuffer()
 
-  const pdf = await getDocument({ data }).promise
+  const loadingTask = getDocument({ data })
 
-  const pages: PDFPageText[] = []
+  try {
+    const pdf = await loadingTask.promise
+    const pages: PDFPageText[] = []
 
-  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-    const page = await pdf.getPage(pageNumber)
-    const textContent = await page.getTextContent()
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber)
+      const textContent = await page.getTextContent()
 
-    const text = textContent.items
-      .map((item) => {
-        if ('str' in item) {
-          return item.str
-        }
+      const text = textContent.items
+        .map((item) => {
+          if ('str' in item) {
+            return item.str
+          }
 
-        return ''
+          return ''
+        })
+        .join(' ')
+        .trim()
+
+      pages.push({
+        pageNumber,
+        text,
       })
-      .join(' ')
-      .trim()
+    }
 
-    pages.push({
-      pageNumber,
-      text,
-    })
-  }
-
-  return {
-    totalPages: pdf.numPages,
-    pages,
+    return {
+      totalPages: pdf.numPages,
+      pages,
+    }
+  } finally {
+    await loadingTask.destroy()
   }
 }
