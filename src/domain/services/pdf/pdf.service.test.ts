@@ -124,4 +124,20 @@ describe('extractPDFText', () => {
       ],
     })
   })
+
+  it('propagates errors when PDF loading fails', async () => {
+    const error = new Error('Invalid PDF document')
+
+    vi.mocked(getDocument).mockReturnValue({
+      promise: Promise.reject(error),
+    } as never)
+
+    const file = new File(['invalid PDF content'], 'invalid.pdf', {
+      type: 'application/pdf',
+    })
+
+    await expect(extractPDFText(file)).rejects.toThrow(
+      'Invalid PDF document',
+    )
+  })
 })
