@@ -91,4 +91,37 @@ describe('extractPDFText', () => {
     expect(mockGetPage).toHaveBeenNthCalledWith(1, 1)
     expect(mockGetPage).toHaveBeenNthCalledWith(2, 2)
   })
+
+  it('returns an empty string for a page without selectable text', async () => {
+    const mockGetTextContent = vi.fn().mockResolvedValue({
+      items: [],
+    })
+
+    const mockGetPage = vi.fn().mockResolvedValue({
+      getTextContent: mockGetTextContent,
+    })
+
+    vi.mocked(getDocument).mockReturnValue({
+      promise: Promise.resolve({
+        numPages: 1,
+        getPage: mockGetPage,
+      }),
+    } as never)
+
+    const file = new File(['mock PDF content'], 'scanned.pdf', {
+      type: 'application/pdf',
+    })
+
+    const result = await extractPDFText(file)
+
+    expect(result).toEqual({
+      totalPages: 1,
+      pages: [
+        {
+          pageNumber: 1,
+          text: '',
+        },
+      ],
+    })
+  })
 })
