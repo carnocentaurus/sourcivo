@@ -1,11 +1,15 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { getDocument } from 'pdfjs-dist'
+import { extractPDFText, renderPDFPage } from './pdf.service'
+import type { PDFPageProxy } from 'pdfjs-dist'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 vi.mock('pdfjs-dist', () => ({
   getDocument: vi.fn(),
 }))
-
-import { getDocument } from 'pdfjs-dist'
-import { extractPDFText } from './pdf.service'
 
 describe('extractPDFText', () => {
   it('extracts text from a single-page PDF', async () => {
@@ -143,5 +147,52 @@ describe('extractPDFText', () => {
     await expect(extractPDFText(file)).rejects.toThrow(
       'Invalid PDF document',
     )
+  })
+})
+
+describe('renderPDFPage', () => {
+  it('renders a PDF page to a canvas', async () => {
+    const mockRenderTask = {
+      promise: Promise.resolve(),
+    }
+
+    const mockRender = vi.fn().mockReturnValue(mockRenderTask)
+
+    const mockContext = {} as CanvasRenderingContext2D
+
+    const mockCanvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn().mockReturnValue(mockContext),
+    } as unknown as HTMLCanvasElement
+
+    const mockCreateElement = vi.fn().mockReturnValue(mockCanvas)
+
+    vi.stubGlobal('document', {
+      createElement: mockCreateElement,
+    })
+
+    const mockViewport = {
+      width: 1224,
+      height: 1584,
+    }
+
+    const mockPage = {
+      getViewport: vi.fn().mockReturnValue(mockViewport),
+      render: mockRender,
+    } as unknown as PDFPageProxy
+
+    const result = await renderPDFPage(mockPage)
+
+    expect(mockCreateElement).toHaveBeenCalledWith('canvas')
+    expect(mockPage.getViewport).toHaveBeenCalledWith({ scale: 2 })
+    expect(mockCanvas.width).toBe(1224)
+    expect(mockCanvas.height).toBe(1584)
+    expect(mockRender).toHaveBeenCalledWith({
+      canvas: mockCanvas,
+      canvasContext: mockContext,
+      viewport: mockViewport,
+    })
+    expect(result).toBe(mockCanvas)
   })
 })
