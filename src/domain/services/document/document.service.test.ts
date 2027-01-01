@@ -121,4 +121,48 @@ describe('processPDF', () => {
     expect(mockCanvas.height).toBe(0)
     expect(mockWorker.terminate).toHaveBeenCalledOnce()
   })
+
+  it('reuses one OCR worker across multiple scanned pages', async () => {
+    const mockPDF = {
+      numPages: 3,
+      getPage: vi.fn().mockResolvedValue({}),
+    }
+
+    const mockWorker = {
+      terminate: vi.fn().mockResolvedValue(undefined),
+    }
+
+    vi.mocked(withPDFDocument).mockImplementation(
+      async (_file, callback) => callback(mockPDF as never),
+    )
+
+    vi.mocked(extractPDFPageText).mockResolvedValue('')
+    vi.mocked(createOCRWorker).mockResolvedValue(mockWorker as never)
+    vi.mocked(renderPDFPage).mockImplementation(async () => ({
+      width: 100,
+      height: 100,
+    }) as HTMLCanvasElement)
+
+    vi.mocked(recognizeText)
+      .mockResolvedValueOnce('Scanned page one')
+      .mockResolvedValueOnce('Scanned page two')
+      .mockResolvedValueOnce('Scanned page three')
+
+    const file = new File(['mock PDF content'], 'quotation.pdf', {
+      type: 'application/pdf',
+    })
+
+    const result = await processPDF(file)
+
+    expect(result.pages.map((page) => page.ocrText)).toEqual([
+      'Scanned page one',
+      'Scanned page two',
+      'Scanned page three',
+    ])
+
+    expect(createOCRWorker).toHaveBeenCalledOnce()
+    expect(renderPDFPage).toHaveBeenCalledTimes(3)
+    expect(recognizeText).toHaveBeenCalledTimes(3)
+    expect(mockWorker.terminate).toHaveBeenCalledOnce()
+  })
 })
