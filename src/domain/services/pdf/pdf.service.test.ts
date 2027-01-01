@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getDocument } from 'pdfjs-dist'
-import { extractPDFText, renderPDFPage } from './pdf.service'
+import { extractPDFText, renderPDFPage, withPDFDocument } from './pdf.service'
 import type { PDFPageProxy } from 'pdfjs-dist'
 
 afterEach(() => {
@@ -10,6 +10,80 @@ afterEach(() => {
 vi.mock('pdfjs-dist', () => ({
   getDocument: vi.fn(),
 }))
+
+describe('withPDFDocument', () => {
+  it('loads a PDF and passes the document to the callback', async () => {
+    const mockPDF = {
+      numPages: 1,
+    }
+
+    const mockDestroy = vi.fn().mockResolvedValue(undefined)
+
+    vi.mocked(getDocument).mockReturnValue({
+      promise: Promise.resolve(mockPDF),
+      destroy: mockDestroy,
+    } as never)
+
+    const file = new File(['mock PDF content'], 'rfq.pdf', {
+      type: 'application/pdf',
+    })
+
+    const callback = vi.fn().mockResolvedValue('processed')
+
+    const result = await withPDFDocument(file, callback)
+
+    expect(callback).toHaveBeenCalledWith(mockPDF)
+    expect(result).toBe('processed')
+    expect(mockDestroy).toHaveBeenCalledOnce()
+  })
+
+  it('destroys the PDF loading task when the callback fails', async () => {
+    const mockDestroy = vi.fn().mockResolvedValue(undefined)
+
+    vi.mocked(getDocument).mockReturnValue({
+      promise: Promise.resolve({
+        numPages: 1,
+      }),
+      destroy: mockDestroy,
+    } as never)
+
+    const file = new File(['mock PDF content'], 'rfq.pdf', {
+      type: 'application/pdf',
+    })
+
+    const error = new Error('PDF processing failed')
+    const callback = vi.fn().mockRejectedValue(error)
+
+    await expect(withPDFDocument(file, callback)).rejects.toThrow(
+      'PDF processing failed',
+    )
+
+    expect(mockDestroy).toHaveBeenCalledOnce()
+  })
+
+  it('propagates errors when PDF loading fails and still destroys the loading task', async () => {
+    const error = new Error('Invalid PDF document')
+    const mockDestroy = vi.fn().mockResolvedValue(undefined)
+
+    vi.mocked(getDocument).mockReturnValue({
+      promise: Promise.reject(error),
+      destroy: mockDestroy,
+    } as never)
+
+    const file = new File(['invalid PDF content'], 'invalid.pdf', {
+      type: 'application/pdf',
+    })
+
+    const callback = vi.fn()
+
+    await expect(withPDFDocument(file, callback)).rejects.toThrow(
+      'Invalid PDF document',
+    )
+
+    expect(callback).not.toHaveBeenCalled()
+    expect(mockDestroy).toHaveBeenCalledOnce()
+  })
+})
 
 describe('extractPDFText', () => {
   it('extracts text from a single-page PDF', async () => {
