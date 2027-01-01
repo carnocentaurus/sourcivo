@@ -32,6 +32,24 @@ export async function withPDFDocument<T>(
   }
 }
 
+// Extract selectable text from a single PDF page.
+export async function extractPDFPageText(
+  page: PDFPageProxy,
+): Promise<string> {
+  const textContent = await page.getTextContent()
+
+  return textContent.items
+    .map((item) => {
+      if ('str' in item) {
+        return item.str
+      }
+
+      return ''
+    })
+    .join(' ')
+    .trim()
+}
+
 // Extract text from an uploaded PDF file.
 export async function extractPDFText(
   file: File,
