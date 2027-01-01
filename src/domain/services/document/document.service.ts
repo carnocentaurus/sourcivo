@@ -1,7 +1,15 @@
 // src/domain/services/document/document.service.ts
 
-import { withPDFDocument } from '../pdf/pdf.service'
-//import { extractPDFText } from '../pdf/pdf.service'
+import {
+  extractPDFPageText,
+  renderPDFPage,
+  withPDFDocument,
+} from '../pdf/pdf.service'
+import {
+  createOCRWorker,
+  recognizeText,
+} from '../ocr/ocr.service'
+import type { Worker } from 'tesseract.js'
 
 // Processed text from a single PDF page.
 export interface ProcessedPDFPage {
@@ -20,34 +28,40 @@ export interface ProcessedPDF {
 // Process an uploaded PDF document.
 export async function processPDF(file: File): Promise<ProcessedPDF> {
   return withPDFDocument(file, async (pdf) => {
-    const pages: ProcessedPDFPage[] = []
+    let worker: Worker | null = null
 
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-      const page = await pdf.getPage(pageNumber)
-      const textContent = await page.getTextContent()
+    try {
+      const pages: ProcessedPDFPage[] = []
 
-      const extractedText = textContent.items
-        .map((item) => {
-          if ('str' in item) {
-            return item.str
-          }
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber)
+        const extractedText = await extractPDFPageText(page)
 
-          return ''
+        let ocrText: string | null = null
+
+        if (!extractedText) {
+          worker ??= await createOCRWorker()
+
+          const canvas = await renderPDFPage(page)
+          ocrText = await recognizeText(worker, canvas)
+        }
+
+        pages.push({
+          pageNumber,
+          extractedText,
+          ocrText,
+          combinedText: extractedText || ocrText || '',
         })
-        .join(' ')
-        .trim()
+      }
 
-      pages.push({
-        pageNumber,
-        extractedText,
-        ocrText: null,
-        combinedText: extractedText,
-      })
-    }
-
-    return {
-      totalPages: pdf.numPages,
-      pages,
+      return {
+        totalPages: pdf.numPages,
+        pages,
+      }
+    } finally {
+      if (worker) {
+        await worker.terminate()
+      }
     }
   })
 }
