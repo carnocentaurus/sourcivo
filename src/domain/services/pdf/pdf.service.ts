@@ -59,18 +59,7 @@ export async function extractPDFText(
 
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber)
-      const textContent = await page.getTextContent()
-
-      const text = textContent.items
-        .map((item) => {
-          if ('str' in item) {
-            return item.str
-          }
-
-          return ''
-        })
-        .join(' ')
-        .trim()
+      const text = await extractPDFPageText(page)
 
       pages.push({
         pageNumber,
