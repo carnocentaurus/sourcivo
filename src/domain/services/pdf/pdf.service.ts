@@ -1,7 +1,7 @@
 // src/domain/services/pdf/pdf.service.ts
 
 import { getDocument } from 'pdfjs-dist'
-import type { PDFPageProxy } from 'pdfjs-dist'
+import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
 
 // Extracted text from a single PDF page.
 export interface PDFPageText {
@@ -13,6 +13,23 @@ export interface PDFPageText {
 export interface PDFTextExtractionResult {
   totalPages: number
   pages: PDFPageText[]
+}
+
+// Execute an operation while keeping the PDF document loaded.
+export async function withPDFDocument<T>(
+  file: File,
+  callback: (pdf: PDFDocumentProxy) => Promise<T>,
+): Promise<T> {
+  const data = await file.arrayBuffer()
+  const loadingTask = getDocument({ data })
+
+  try {
+    const pdf = await loadingTask.promise
+
+    return await callback(pdf)
+  } finally {
+    await loadingTask.destroy()
+  }
 }
 
 // Extract text from an uploaded PDF file.
