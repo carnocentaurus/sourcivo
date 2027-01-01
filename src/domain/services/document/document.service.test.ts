@@ -165,4 +165,65 @@ describe('processPDF', () => {
     expect(recognizeText).toHaveBeenCalledTimes(3)
     expect(mockWorker.terminate).toHaveBeenCalledOnce()
   })
+
+  it('processes a mixed PDF using OCR only for scanned pages', async () => {
+    const mockPDF = {
+      numPages: 3,
+      getPage: vi.fn().mockResolvedValue({}),
+    }
+
+    const mockWorker = {
+      terminate: vi.fn().mockResolvedValue(undefined),
+    }
+
+    vi.mocked(withPDFDocument).mockImplementation(
+      async (_file, callback) => callback(mockPDF as never),
+    )
+
+    vi.mocked(extractPDFPageText)
+      .mockResolvedValueOnce('Digital RFQ content')
+      .mockResolvedValueOnce('')
+      .mockResolvedValueOnce('Digital quotation content')
+
+    vi.mocked(createOCRWorker).mockResolvedValue(mockWorker as never)
+
+    vi.mocked(renderPDFPage).mockResolvedValue({
+      width: 100,
+      height: 100,
+    } as HTMLCanvasElement)
+
+    vi.mocked(recognizeText).mockResolvedValue('Scanned page content')
+
+    const file = new File(['mock PDF content'], 'mixed.pdf', {
+      type: 'application/pdf',
+    })
+
+    const result = await processPDF(file)
+
+    expect(result.pages).toEqual([
+      {
+        pageNumber: 1,
+        extractedText: 'Digital RFQ content',
+        ocrText: null,
+        combinedText: 'Digital RFQ content',
+      },
+      {
+        pageNumber: 2,
+        extractedText: '',
+        ocrText: 'Scanned page content',
+        combinedText: 'Scanned page content',
+      },
+      {
+        pageNumber: 3,
+        extractedText: 'Digital quotation content',
+        ocrText: null,
+        combinedText: 'Digital quotation content',
+      },
+    ])
+
+    expect(createOCRWorker).toHaveBeenCalledOnce()
+    expect(renderPDFPage).toHaveBeenCalledOnce()
+    expect(recognizeText).toHaveBeenCalledOnce()
+    expect(mockWorker.terminate).toHaveBeenCalledOnce()
+  })
 })
