@@ -263,4 +263,38 @@ describe('processPDF', () => {
     expect(mockCanvas.height).toBe(0)
     expect(mockWorker.terminate).toHaveBeenCalledOnce()
   })
+
+  it('terminates the OCR worker when PDF page processing fails', async () => {
+    const mockPDF = {
+      numPages: 2,
+      getPage: vi.fn()
+        .mockResolvedValueOnce({})
+        .mockRejectedValueOnce(new Error('Failed to load PDF page')),
+    }
+
+    const mockWorker = {
+      terminate: vi.fn().mockResolvedValue(undefined),
+    }
+
+    vi.mocked(withPDFDocument).mockImplementation(
+      async (_file, callback) => callback(mockPDF as never),
+    )
+
+    vi.mocked(extractPDFPageText).mockResolvedValue('')
+    vi.mocked(createOCRWorker).mockResolvedValue(mockWorker as never)
+    vi.mocked(renderPDFPage).mockResolvedValue({
+      width: 100,
+      height: 100,
+    } as HTMLCanvasElement)
+    vi.mocked(recognizeText).mockResolvedValue('Scanned page one')
+
+    const file = new File(['mock PDF content'], 'scanned.pdf', {
+      type: 'application/pdf',
+    })
+
+    await expect(processPDF(file)).rejects.toThrow('Failed to load PDF page')
+
+    expect(createOCRWorker).toHaveBeenCalledOnce()
+    expect(mockWorker.terminate).toHaveBeenCalledOnce()
+  })
 })
