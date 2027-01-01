@@ -195,4 +195,38 @@ describe('renderPDFPage', () => {
     })
     expect(result).toBe(mockCanvas)
   })
+
+  it('renders a PDF page using a custom scale', async () => {
+    const mockRenderTask = {
+      promise: Promise.resolve(),
+    }
+
+    const mockContext = {} as CanvasRenderingContext2D
+
+    const mockCanvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn().mockReturnValue(mockContext),
+    } as unknown as HTMLCanvasElement
+
+    vi.stubGlobal('document', {
+      createElement: vi.fn().mockReturnValue(mockCanvas),
+    })
+
+    const mockViewport = {
+      width: 918,
+      height: 1188,
+    }
+
+    const mockPage = {
+      getViewport: vi.fn().mockReturnValue(mockViewport),
+      render: vi.fn().mockReturnValue(mockRenderTask),
+    } as unknown as PDFPageProxy
+
+    await renderPDFPage(mockPage, 1.5)
+
+    expect(mockPage.getViewport).toHaveBeenCalledWith({ scale: 1.5 })
+    expect(mockCanvas.width).toBe(918)
+    expect(mockCanvas.height).toBe(1188)
+  })
 })
