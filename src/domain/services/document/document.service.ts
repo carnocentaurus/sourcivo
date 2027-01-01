@@ -43,7 +43,13 @@ export async function processPDF(file: File): Promise<ProcessedPDF> {
           worker ??= await createOCRWorker()
 
           const canvas = await renderPDFPage(page)
-          ocrText = await recognizeText(worker, canvas)
+          
+          try {
+            ocrText = await recognizeText(worker, canvas)
+          } finally {
+            canvas.width = 0
+            canvas.height = 0
+          }
         }
 
         pages.push({
