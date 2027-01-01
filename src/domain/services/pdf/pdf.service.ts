@@ -36,12 +36,7 @@ export async function withPDFDocument<T>(
 export async function extractPDFText(
   file: File,
 ): Promise<PDFTextExtractionResult> {
-  const data = await file.arrayBuffer()
-
-  const loadingTask = getDocument({ data })
-
-  try {
-    const pdf = await loadingTask.promise
+  return withPDFDocument(file, async (pdf) => {
     const pages: PDFPageText[] = []
 
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
@@ -69,9 +64,7 @@ export async function extractPDFText(
       totalPages: pdf.numPages,
       pages,
     }
-  } finally {
-    await loadingTask.destroy()
-  }
+  })
 }
 
 // Render a PDF page to a canvas for OCR processing.
