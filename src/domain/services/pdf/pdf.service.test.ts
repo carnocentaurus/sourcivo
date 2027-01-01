@@ -5,6 +5,7 @@ import type { PDFPageProxy } from 'pdfjs-dist'
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.resetAllMocks()
 })
 
 vi.mock('pdfjs-dist', () => ({
