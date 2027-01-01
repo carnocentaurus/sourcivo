@@ -229,4 +229,28 @@ describe('renderPDFPage', () => {
     expect(mockCanvas.width).toBe(918)
     expect(mockCanvas.height).toBe(1188)
   })
+
+  it('throws an error when the canvas rendering context is unavailable', async () => {
+    const mockCanvas = {
+      getContext: vi.fn().mockReturnValue(null),
+    } as unknown as HTMLCanvasElement
+
+    vi.stubGlobal('document', {
+      createElement: vi.fn().mockReturnValue(mockCanvas),
+    })
+
+    const mockPage = {
+      getViewport: vi.fn().mockReturnValue({
+        width: 1224,
+        height: 1584,
+      }),
+      render: vi.fn(),
+    } as unknown as PDFPageProxy
+
+    await expect(renderPDFPage(mockPage)).rejects.toThrow(
+      'Failed to create canvas rendering context.',
+    )
+
+    expect(mockPage.render).not.toHaveBeenCalled()
+  })
 })
