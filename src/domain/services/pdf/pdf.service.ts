@@ -1,6 +1,7 @@
 // src/domain/services/pdf/pdf.service.ts
 
 import { getDocument } from 'pdfjs-dist'
+import type { PDFPageProxy } from 'pdfjs-dist'
 
 // Extracted text from a single PDF page.
 export interface PDFPageText {
@@ -54,4 +55,32 @@ export async function extractPDFText(
   } finally {
     await loadingTask.destroy()
   }
+}
+
+// Render a PDF page to a canvas for OCR processing.
+export async function renderPDFPage(
+  page: PDFPageProxy,
+  scale = 2,
+): Promise<HTMLCanvasElement> {
+  const viewport = page.getViewport({ scale })
+
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')
+
+  if (!context) {
+    throw new Error('Failed to create canvas rendering context.')
+  }
+
+  canvas.width = Math.floor(viewport.width)
+  canvas.height = Math.floor(viewport.height)
+
+  const renderTask = page.render({
+    canvas,
+    canvasContext: context,
+    viewport,
+  })
+
+  await renderTask.promise
+
+  return canvas
 }
