@@ -1,0 +1,55 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Worker } from 'tesseract.js'
+
+const { mockCreateWorker, mockRecognize } = vi.hoisted(() => ({
+  mockCreateWorker: vi.fn(),
+  mockRecognize: vi.fn(),
+}))
+
+vi.mock('tesseract.js', () => ({
+  createWorker: mockCreateWorker,
+}))
+
+import { createOCRWorker, recognizeText } from './ocr.service'
+
+describe('OCR service', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  describe('createOCRWorker', () => {
+    it('initializes and returns an OCR worker', async () => {
+      const mockWorker = {
+        recognize: mockRecognize,
+      } as unknown as Worker
+
+      mockCreateWorker.mockResolvedValue(mockWorker)
+
+      const worker = await createOCRWorker()
+
+      expect(mockCreateWorker).toHaveBeenCalledWith('eng')
+      expect(worker).toBe(mockWorker)
+    })
+  })
+
+  describe('recognizeText', () => {
+    it('returns recognized text with whitespace trimmed', async () => {
+      const mockWorker = {
+        recognize: mockRecognize,
+      } as unknown as Worker
+
+      mockRecognize.mockResolvedValue({
+        data: {
+          text: '  Sample quotation text  \n',
+        },
+      })
+
+      const mockCanvas = {} as HTMLCanvasElement
+
+      const result = await recognizeText(mockWorker, mockCanvas)
+
+      expect(mockRecognize).toHaveBeenCalledWith(mockCanvas)
+      expect(result).toBe('Sample quotation text')
+    })
+  })
+})
