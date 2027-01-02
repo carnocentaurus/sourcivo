@@ -297,4 +297,30 @@ describe('processPDF', () => {
     expect(createOCRWorker).toHaveBeenCalledOnce()
     expect(mockWorker.terminate).toHaveBeenCalledOnce()
   })
+
+  it('propagates errors when OCR worker initialization fails', async () => {
+    const mockPDF = {
+      numPages: 1,
+      getPage: vi.fn().mockResolvedValue({}),
+    }
+
+    vi.mocked(withPDFDocument).mockImplementation(
+      async (_file, callback) => callback(mockPDF as never),
+    )
+
+    vi.mocked(extractPDFPageText).mockResolvedValue('')
+    vi.mocked(createOCRWorker).mockRejectedValue(
+      new Error('Failed to initialize OCR worker'),
+    )
+
+    const file = new File(['mock PDF content'], 'scanned.pdf', {
+      type: 'application/pdf',
+    })
+
+    await expect(processPDF(file)).rejects.toThrow(
+      'Failed to initialize OCR worker',
+    )
+
+    expect(createOCRWorker).toHaveBeenCalledOnce()
+  })
 })
