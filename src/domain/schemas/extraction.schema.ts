@@ -31,3 +31,15 @@ export const extractedRFQItemSchema = z.object({
   originalSpecifications: z.string().nullable(),
   sourcePages: extractionSourcePagesSchema,
 })
+
+// RFQ information extracted by the AI.
+export const extractedRFQSchema = z.object({
+  buyerName: z.string().nullable(),
+  referenceNumber: z.string().nullable(),
+  issueDate: z.iso.date().nullable(),
+  closingDate: z.iso.date().nullable(),
+  deliveryRequirements: z.string().nullable(),
+  purchasingConditions: z.string().nullable(),
+  items: z.array(extractedRFQItemSchema),
+  sourcePages: extractionSourcePagesSchema,
+})
