@@ -25,3 +25,44 @@ const validRFQ = {
   items: [validRFQItem],
   sourcePages: [1],
 }
+
+const validQuotation = {
+  supplierName: 'Supplier ABC',
+  quotationReference: 'QUO-2027-001',
+  quotationDate: '2027-01-02',
+  validUntil: '2027-01-31',
+  currency: 'PHP',
+  items: [
+    {
+      originalDescription: 'A4 Bond Paper',
+      quantity: {
+        value: '100',
+        unit: 'reams',
+      },
+      originalSpecifications: '80gsm, white',
+      unitPrice: {
+        amount: '150.00',
+        currency: 'PHP',
+      },
+      lineTotal: {
+        amount: '15000.00',
+        currency: 'PHP',
+      },
+      sourcePages: [1],
+    },
+  ],
+  subtotal: {
+    amount: '15000.00',
+    currency: 'PHP',
+  },
+  discounts: null,
+  taxes: null,
+  deliveryCharges: null,
+  grandTotal: {
+    amount: '15000.00',
+    currency: 'PHP',
+  },
+  paymentTerms: '30 days',
+  deliveryTerms: 'Within 7 working days',
+  sourcePages: [1],
+}
