@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   extractPDFPageText,
+  hasImageContent,
   renderPDFPage,
   withPDFDocument,
 } from '../pdf/pdf.service'
@@ -13,6 +14,7 @@ import { processPDF } from './document.service'
 
 vi.mock('../pdf/pdf.service', () => ({
   extractPDFPageText: vi.fn(),
+  hasImageContent: vi.fn(),
   renderPDFPage: vi.fn(),
   withPDFDocument: vi.fn(),
 }))
@@ -114,6 +116,58 @@ describe('processPDF', () => {
       ],
     })
 
+    expect(createOCRWorker).toHaveBeenCalledOnce()
+    expect(renderPDFPage).toHaveBeenCalledWith(mockPage)
+    expect(recognizeText).toHaveBeenCalledWith(mockWorker, mockCanvas)
+    expect(mockCanvas.width).toBe(0)
+    expect(mockCanvas.height).toBe(0)
+    expect(mockWorker.terminate).toHaveBeenCalledOnce()
+  })
+
+  it('uses OCR when a page contains both selectable text and images', async () => {
+    const mockPage = {}
+    const mockPDF = {
+      numPages: 1,
+      getPage: vi.fn().mockResolvedValue(mockPage),
+    }
+
+    const mockWorker = {
+      terminate: vi.fn().mockResolvedValue(undefined),
+    }
+
+    const mockCanvas = {
+      width: 100,
+      height: 100,
+    } as HTMLCanvasElement
+
+    vi.mocked(withPDFDocument).mockImplementation(
+      async (_file, callback) => callback(mockPDF as never),
+    )
+
+    vi.mocked(extractPDFPageText).mockResolvedValue(
+      'Quotation reference: QT-001',
+    )
+    vi.mocked(hasImageContent).mockResolvedValue(true)
+    vi.mocked(createOCRWorker).mockResolvedValue(mockWorker as never)
+    vi.mocked(renderPDFPage).mockResolvedValue(mockCanvas)
+    vi.mocked(recognizeText).mockResolvedValue(
+      'Product description from scanned image',
+    )
+
+    const file = new File(['mock PDF content'], 'mixed.pdf', {
+      type: 'application/pdf',
+    })
+
+    const result = await processPDF(file)
+
+    expect(result.pages[0]).toEqual({
+      pageNumber: 1,
+      extractedText: 'Quotation reference: QT-001',
+      ocrText: 'Product description from scanned image',
+      combinedText: 'Quotation reference: QT-001',
+    })
+
+    expect(hasImageContent).toHaveBeenCalledWith(mockPage)
     expect(createOCRWorker).toHaveBeenCalledOnce()
     expect(renderPDFPage).toHaveBeenCalledWith(mockPage)
     expect(recognizeText).toHaveBeenCalledWith(mockWorker, mockCanvas)
