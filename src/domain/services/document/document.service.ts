@@ -2,6 +2,7 @@
 
 import {
   extractPDFPageText,
+  hasImageContent,
   renderPDFPage,
   withPDFDocument,
 } from '../pdf/pdf.service'
@@ -37,9 +38,11 @@ export async function processPDF(file: File): Promise<ProcessedPDF> {
         const page = await pdf.getPage(pageNumber)
         const extractedText = await extractPDFPageText(page)
 
+        const hasImages = await hasImageContent(page)
+
         let ocrText: string | null = null
 
-        if (!extractedText) {
+        if (!extractedText || hasImages) {
           worker ??= await createOCRWorker()
 
           const canvas = await renderPDFPage(page)
