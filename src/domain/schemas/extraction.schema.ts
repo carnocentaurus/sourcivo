@@ -23,3 +23,11 @@ export const extractedQuantitySchema = quantitySchema
 export const extractedMoneySchema = moneySchema
 export const extractedAdjustmentSchema = adjustmentSchema
 export const extractedCurrencySchema = currencyCodeSchema
+
+// Individual item extracted from an RFQ.
+export const extractedRFQItemSchema = z.object({
+  originalDescription: z.string().trim().min(1),
+  quantity: extractedQuantitySchema.nullable(),
+  originalSpecifications: z.string().nullable(),
+  sourcePages: extractionSourcePagesSchema,
+})
