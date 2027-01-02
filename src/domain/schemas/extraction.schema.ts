@@ -75,3 +75,13 @@ export const extractedSupplierQuotationSchema = z.object({
 
   sourcePages: extractionSourcePagesSchema,
 })
+
+export type ExtractedRFQItem = z.infer<typeof extractedRFQItemSchema>
+export type ExtractedRFQ = z.infer<typeof extractedRFQSchema>
+
+export type ExtractedQuotationItem = z.infer<
+  typeof extractedQuotationItemSchema
+>
+export type ExtractedSupplierQuotation = z.infer<
+  typeof extractedSupplierQuotationSchema
+>
