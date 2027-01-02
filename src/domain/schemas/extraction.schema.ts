@@ -53,3 +53,25 @@ export const extractedQuotationItemSchema = z.object({
   lineTotal: extractedMoneySchema.nullable(),
   sourcePages: extractionSourcePagesSchema,
 })
+
+// Supplier quotation information extracted by the AI.
+export const extractedSupplierQuotationSchema = z.object({
+  supplierName: z.string().nullable(),
+  quotationReference: z.string().nullable(),
+  quotationDate: z.iso.date().nullable(),
+  validUntil: z.iso.date().nullable(),
+  currency: extractedCurrencySchema.nullable(),
+
+  items: z.array(extractedQuotationItemSchema),
+
+  subtotal: extractedMoneySchema.nullable(),
+  discounts: z.array(extractedAdjustmentSchema).nullable(),
+  taxes: z.array(extractedAdjustmentSchema).nullable(),
+  deliveryCharges: extractedMoneySchema.nullable(),
+  grandTotal: extractedMoneySchema.nullable(),
+
+  paymentTerms: z.string().nullable(),
+  deliveryTerms: z.string().nullable(),
+
+  sourcePages: extractionSourcePagesSchema,
+})
