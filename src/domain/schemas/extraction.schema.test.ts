@@ -66,3 +66,65 @@ const validQuotation = {
   deliveryTerms: 'Within 7 working days',
   sourcePages: [1],
 }
+
+describe('extractedRFQItemSchema', () => {
+  it('accepts a valid RFQ item', () => {
+    expect(extractedRFQItemSchema.safeParse(validRFQItem).success).toBe(true)
+  })
+
+  it('rejects an empty item description', () => {
+    expect(
+      extractedRFQItemSchema.safeParse({
+        ...validRFQItem,
+        originalDescription: ' ',
+      }).success,
+    ).toBe(false)
+  })
+
+  it('rejects an empty source page array', () => {
+    expect(
+      extractedRFQItemSchema.safeParse({
+        ...validRFQItem,
+        sourcePages: [],
+      }).success,
+    ).toBe(false)
+  })
+})
+
+describe('extractedRFQSchema', () => {
+  it('accepts a valid RFQ extraction', () => {
+    expect(extractedRFQSchema.safeParse(validRFQ).success).toBe(true)
+  })
+
+  it('accepts nullable fields when information is unavailable', () => {
+    expect(
+      extractedRFQSchema.safeParse({
+        ...validRFQ,
+        buyerName: null,
+        referenceNumber: null,
+        issueDate: null,
+        closingDate: null,
+        deliveryRequirements: null,
+        purchasingConditions: null,
+      }).success,
+    ).toBe(true)
+  })
+
+  it('rejects an invalid issue date', () => {
+    expect(
+      extractedRFQSchema.safeParse({
+        ...validRFQ,
+        issueDate: 'not-a-date',
+      }).success,
+    ).toBe(false)
+  })
+
+  it('rejects an empty source page array', () => {
+    expect(
+      extractedRFQSchema.safeParse({
+        ...validRFQ,
+        sourcePages: [],
+      }).success,
+    ).toBe(false)
+  })
+})
