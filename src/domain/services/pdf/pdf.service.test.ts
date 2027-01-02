@@ -223,6 +223,29 @@ describe('extractPDFText', () => {
       'Invalid PDF document',
     )
   })
+
+  it('destroys the PDF loading task when page extraction fails', async () => {
+    const error = new Error('Failed to extract PDF page')
+    const mockDestroy = vi.fn().mockResolvedValue(undefined)
+
+    vi.mocked(getDocument).mockReturnValue({
+      promise: Promise.resolve({
+        numPages: 1,
+        getPage: vi.fn().mockRejectedValue(error),
+      }),
+      destroy: mockDestroy,
+    } as never)
+
+    const file = new File(['mock PDF content'], 'rfq.pdf', {
+      type: 'application/pdf',
+    })
+
+    await expect(extractPDFText(file)).rejects.toThrow(
+      'Failed to extract PDF page',
+    )
+
+    expect(mockDestroy).toHaveBeenCalledOnce()
+  })
 })
 
 describe('renderPDFPage', () => {
