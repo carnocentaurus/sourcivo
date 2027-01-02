@@ -61,19 +61,19 @@ describe('OCR service', () => {
       expect(mockRecognize).toHaveBeenCalledWith(mockCanvas)
       expect(result).toBe('Sample quotation text')
     })
-  })
 
-  it('propagates errors when text recognition fails', async () => {
-    const error = new Error('OCR recognition failed')
+    it('propagates errors when text recognition fails', async () => {
+      const error = new Error('OCR recognition failed')
 
-    const mockWorker = {
-      recognize: mockRecognize,
-    } as unknown as Worker
+      const mockWorker = {
+        recognize: mockRecognize,
+      } as unknown as Worker
 
-    mockRecognize.mockRejectedValue(error)
+      mockRecognize.mockRejectedValue(error)
 
-    await expect(
-      recognizeText(mockWorker, {} as HTMLCanvasElement),
-    ).rejects.toThrow('OCR recognition failed')
+      await expect(
+        recognizeText(mockWorker, {} as HTMLCanvasElement),
+      ).rejects.toThrow('OCR recognition failed')
+    })
   })
 })
