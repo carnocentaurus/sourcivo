@@ -1,6 +1,6 @@
 // src/domain/services/pdf/pdf.service.ts
 
-import { getDocument } from 'pdfjs-dist'
+import { getDocument, OPS } from 'pdfjs-dist'
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
 
 // Extracted text from a single PDF page.
@@ -48,6 +48,24 @@ export async function extractPDFPageText(
     })
     .join(' ')
     .trim()
+}
+
+// Check whether a PDF page contains image-rendering operations.
+export async function hasImageContent(
+  page: PDFPageProxy,
+): Promise<boolean> {
+  const operatorList = await page.getOperatorList()
+
+  const imageOperations = [
+    OPS.paintImageXObject,
+    OPS.paintInlineImageXObject,
+    OPS.paintImageMaskXObject,
+    OPS.paintImageXObjectRepeat,
+  ]
+
+  return operatorList.fnArray.some((operation) =>
+    imageOperations.includes(operation),
+  )
 }
 
 // Extract text from an uploaded PDF file.
