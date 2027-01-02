@@ -128,3 +128,80 @@ describe('extractedRFQSchema', () => {
     ).toBe(false)
   })
 })
+
+describe('extractedSupplierQuotationSchema', () => {
+  it('accepts a valid supplier quotation extraction', () => {
+    expect(
+      extractedSupplierQuotationSchema.safeParse(validQuotation).success,
+    ).toBe(true)
+  })
+
+  it('accepts nullable fields when information is unavailable', () => {
+    expect(
+      extractedSupplierQuotationSchema.safeParse({
+        ...validQuotation,
+        supplierName: null,
+        quotationReference: null,
+        quotationDate: null,
+        validUntil: null,
+        currency: null,
+        subtotal: null,
+        discounts: null,
+        taxes: null,
+        deliveryCharges: null,
+        grandTotal: null,
+        paymentTerms: null,
+        deliveryTerms: null,
+      }).success,
+    ).toBe(true)
+  })
+
+  it('rejects an invalid currency code', () => {
+    expect(
+      extractedSupplierQuotationSchema.safeParse({
+        ...validQuotation,
+        currency: 'peso',
+      }).success,
+    ).toBe(false)
+  })
+
+  it('rejects an invalid unit price amount', () => {
+    expect(
+      extractedSupplierQuotationSchema.safeParse({
+        ...validQuotation,
+        items: [
+          {
+            ...validQuotation.items[0],
+            unitPrice: {
+              amount: 'invalid',
+              currency: 'PHP',
+            },
+          },
+        ],
+      }).success,
+    ).toBe(false)
+  })
+
+  it('rejects an empty item source page array', () => {
+    expect(
+      extractedSupplierQuotationSchema.safeParse({
+        ...validQuotation,
+        items: [
+          {
+            ...validQuotation.items[0],
+            sourcePages: [],
+          },
+        ],
+      }).success,
+    ).toBe(false)
+  })
+
+  it('rejects an empty quotation source page array', () => {
+    expect(
+      extractedSupplierQuotationSchema.safeParse({
+        ...validQuotation,
+        sourcePages: [],
+      }).success,
+    ).toBe(false)
+  })
+})
