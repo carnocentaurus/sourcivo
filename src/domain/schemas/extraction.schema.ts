@@ -11,7 +11,7 @@ import {
 // Page numbers where the extracted information appears.
 export const extractionSourcePagesSchema = z.array(
   z.number().int().positive(),
-)
+).min(1, 'At least one source page is required')
 
 // Shared fields used by RFQ and quotation extraction.
 export const extractionCommonSchema = z.object({
