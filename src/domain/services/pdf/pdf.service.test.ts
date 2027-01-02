@@ -8,9 +8,14 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-vi.mock('pdfjs-dist', () => ({
-  getDocument: vi.fn(),
-}))
+vi.mock('pdfjs-dist', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('pdfjs-dist')>()
+
+  return {
+    ...actual,
+    getDocument: vi.fn(),
+  }
+})
 
 describe('withPDFDocument', () => {
   it('loads a PDF and passes the document to the callback', async () => {
