@@ -30,6 +30,16 @@ describe('OCR service', () => {
       expect(mockCreateWorker).toHaveBeenCalledWith('eng')
       expect(worker).toBe(mockWorker)
     })
+
+    it('propagates errors when worker initialization fails', async () => {
+      const error = new Error('Failed to initialize OCR worker')
+
+      mockCreateWorker.mockRejectedValue(error)
+
+      await expect(createOCRWorker()).rejects.toThrow(
+        'Failed to initialize OCR worker',
+      )
+    })
   })
 
   describe('recognizeText', () => {
