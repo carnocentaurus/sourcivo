@@ -62,4 +62,18 @@ describe('OCR service', () => {
       expect(result).toBe('Sample quotation text')
     })
   })
+
+  it('propagates errors when text recognition fails', async () => {
+    const error = new Error('OCR recognition failed')
+
+    const mockWorker = {
+      recognize: mockRecognize,
+    } as unknown as Worker
+
+    mockRecognize.mockRejectedValue(error)
+
+    await expect(
+      recognizeText(mockWorker, {} as HTMLCanvasElement),
+    ).rejects.toThrow('OCR recognition failed')
+  })
 })
