@@ -43,3 +43,13 @@ export const extractedRFQSchema = z.object({
   items: z.array(extractedRFQItemSchema),
   sourcePages: extractionSourcePagesSchema,
 })
+
+// Individual item extracted from a supplier quotation.
+export const extractedQuotationItemSchema = z.object({
+  originalDescription: z.string().trim().min(1),
+  quantity: extractedQuantitySchema.nullable(),
+  originalSpecifications: z.string().nullable(),
+  unitPrice: extractedMoneySchema.nullable(),
+  lineTotal: extractedMoneySchema.nullable(),
+  sourcePages: extractionSourcePagesSchema,
+})
