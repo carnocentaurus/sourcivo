@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getDocument } from 'pdfjs-dist'
-import { extractPDFText, renderPDFPage, withPDFDocument } from './pdf.service'
+import { getDocument, OPS } from 'pdfjs-dist'
+import { extractPDFText, renderPDFPage, withPDFDocument, hasImageContent } from './pdf.service'
 import type { PDFPageProxy } from 'pdfjs-dist'
 
 afterEach(() => {
@@ -355,5 +355,43 @@ describe('renderPDFPage', () => {
     )
 
     expect(mockPage.render).not.toHaveBeenCalled()
+  })
+})
+
+describe('hasImageContent', () => {
+  it.each([
+    OPS.paintImageXObject,
+    OPS.paintInlineImageXObject,
+    OPS.paintImageMaskXObject,
+    OPS.paintImageXObjectRepeat,
+  ])('returns true when image operation %s is present', async (operation) => {
+    const page = {
+      getOperatorList: vi.fn().mockResolvedValue({
+        fnArray: [operation],
+      }),
+    } as unknown as PDFPageProxy
+
+    await expect(hasImageContent(page)).resolves.toBe(true)
+    expect(page.getOperatorList).toHaveBeenCalledOnce()
+  })
+
+  it('returns false when no image operations are present', async () => {
+    const page = {
+      getOperatorList: vi.fn().mockResolvedValue({
+        fnArray: [],
+      }),
+    } as unknown as PDFPageProxy
+
+    await expect(hasImageContent(page)).resolves.toBe(false)
+  })
+
+  it('propagates errors from getOperatorList', async () => {
+    const error = new Error('Failed to retrieve PDF operator list.')
+
+    const page = {
+      getOperatorList: vi.fn().mockRejectedValue(error),
+    } as unknown as PDFPageProxy
+
+    await expect(hasImageContent(page)).rejects.toThrow(error)
   })
 })
